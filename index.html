@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Dự Đoán Dữ Liệu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+            color: #d1d5db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card {
+            background-color: #1f2937;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.4);
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid #374151;
+            transition: transform 0.3s ease-in-out;
+            overflow: hidden;
+        }
+
+        .title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #d1d5db;
+            margin-left: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #9ca3af;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+            white-space: normal;
+        }
+
+        .project-intro {
+            font-style: italic;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            justify-content: center;
+        }
+
+        @media (min-width: 640px) {
+            .input-group {
+                flex-direction: row;
+            }
+        }
+
+        .input-container {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #4b5563;
+            font-size: 1rem;
+            color: #d1d5db;
+            background-color: #1f2937;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .predict-button {
+            padding: 0.75rem 2rem;
+            background-color: #6366f1;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out;
+            cursor: pointer;
+            box-shadow: 0 4px 10px -2px rgba(99, 102, 241, 0.6);
+            border: none;
+            width: 100%;
+        }
+
+        @media (min-width: 640px) {
+            .predict-button {
+                width: auto;
+            }
+        }
+
+        .predict-button:hover {
+            background-color: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            font-size: 1rem;
+            color: #9ca3af;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #6366f1;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #374151;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: #6366f1;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .result-card {
+            background-color: #242b3b;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 1px solid #3e4453;
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .report-section {
+            text-align: left;
+            margin-top: 2rem;
+        }
+
+        .report-section h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #6366f1;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #374151;
+            padding-bottom: 0.5rem;
+        }
+
+        .report-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .report-item span:first-child {
+            color: #9ca3af;
+        }
+
+        .canvas-container {
+            margin-top: 1.5rem;
+            background-color: #1f2937;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #374151;
+            overflow: hidden;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-subtitle {
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            color: #9ca3af;
+        }
+
+        .disclaimer {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 2rem;
+            font-style: italic;
+        }
+
+        .copy-button-message {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #34d399;
+            animation: fadeOut 2s forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="title-container">
+        <span style="font-size: 2rem; margin-right: 0.5rem;">🔮</span>
+        <h1 class="title">Hệ Thống Dự Đoán Dữ Liệu</h1>
+    </div>
+    <p class="project-intro">
+        Đây là một dự án nghiên cứu nhỏ về khả năng dự đoán chuỗi số và các biến thể ngẫu nhiên. Mô hình được xây dựng dựa trên các thuật toán Machine Learning cơ bản và sẽ phân tích dữ liệu bạn cung cấp.
+    </p>
+    <p class="subtitle">
+        Hãy nhập một con số năm bất kỳ vào ô dưới đây và khám phá "phép màu" của công nghệ AI.
+    </p>
+
+    <div class="input-group">
+        <div class="input-container">
+            <input type="number" id="currentYear" placeholder="Nhập năm cần xử lý" class="input-field" />
+        </div>
+        <button id="predictButton" class="predict-button" onclick="predictNextYear()">Xử lý Dữ liệu</button>
+    </div>
+
+    <div id="messageContainer"></div>
+</div>
+
+<script>
+    function predictNextYear() {
+        const currentYearInput = document.getElementById('currentYear');
+        const predictButton = document.getElementById('predictButton');
+        const messageContainer = document.getElementById('messageContainer');
+
+        const currentYear = currentYearInput.value;
+
+        messageContainer.innerHTML = '';
+
+        if (!currentYear || isNaN(parseInt(currentYear)) || currentYear.length !== 4) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'mt-4 text-center text-lg font-semibold text-red-500';
+            errorDiv.innerText = 'Vui lòng nhập một năm có 4 chữ số hợp lệ.';
+            messageContainer.appendChild(errorDiv);
+            return;
+        }
+
+        predictButton.disabled = true;
+
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'loading-container';
+        loadingDiv.innerHTML = `<div class="spinner"></div><span>Đang khởi động hệ thống phân tích...</span>`;
+        messageContainer.appendChild(loadingDiv);
+
+        const progressDiv = document.createElement('div');
+        progressDiv.className = 'progress-bar';
+        progressDiv.innerHTML = '<div class="progress" id="progressBar" style="width: 0%;"></div>';
+        messageContainer.appendChild(progressDiv);
+
+        let progress = 0;
+        let progressInterval = setInterval(() => {
+            progress += Math.floor(Math.random() * 10) + 1;
+            if (progress > 100) progress = 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }, 300);
+
+        const messages = [
+            'Đang xử lý thuật toán mô phỏng chuỗi số...',
+            'Đang phân tích các biến số ngẫu nhiên...',
+            'Đã đồng bộ hóa dữ liệu. Đang tìm kiếm các điểm tương đồng...',
+            'Đã phát hiện một biến số bất ngờ!',
+            'Đang chuẩn bị báo cáo phân tích...',
+        ];
+
+        let currentMessageIndex = 0;
+        let messageInterval = setInterval(() => {
+            if (currentMessageIndex < messages.length) {
+                loadingDiv.querySelector('span').innerText = messages[currentMessageIndex];
+                currentMessageIndex++;
+            }
+        }, 1500);
+
+        setTimeout(() => {
+            clearInterval(progressInterval);
+            clearInterval(messageInterval);
+            showResult(currentYear);
+        }, 8000);
+    }
+
+    function showResult(currentYear) {
+        const messageContainer = document.getElementById('messageContainer');
+        const predictButton = document.getElementById('predictButton');
+        const nextYear = parseInt(currentYear) + 1;
+
+        const randomChance = Math.floor(Math.random() * 95) + 5;
+        const randomLoveChance = Math.floor(Math.random() * 85) + 15;
+        const randomLuckNumber = Math.floor(Math.random() * 100);
+
+        const resultText = `
+🎉 BÁO CÁO PHÂN TÍCH DỮ LIỆU 🎉
+Năm tiếp theo của bạn là: ${nextYear}
+
+Dự đoán Vận Mệnh:
+- Khả năng thành công trong sự nghiệp: ${randomChance}%
+- Khả năng có người yêu: ${randomLoveChance}%
+- Con số may mắn: ${randomLuckNumber}
+`;
+
+        const resultHtml = `
+            <div class="result-card" id="resultCard">
+                <h2 class="result-title">🎉 BÁO CÁO PHÂN TÍCH DỮ LIỆU 🎉</h2>
+                <p class="result-subtitle">Dựa trên mô hình của chúng tôi, đây là những gì đã được dự đoán:</p>
+                <div class="text-3xl font-bold mb-4">
+                    <span class="text-blue-600">Năm tiếp theo của bạn là:</span> ${nextYear}
+                </div>
+
+                <div class="report-section">
+                    <h3>Biểu Đồ Vận Mệnh</h3>
+                    <div class="canvas-container">
+                        <canvas id="mainChart" width="550" height="250"></canvas>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Biểu Đồ Tỷ Lệ</h3>
+                    <div class="canvas-container">
+                        <canvas id="pieChart" width="200" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h3>Chi Tiết Dự Đoán</h3>
+                    <div class="report-item">
+                        <span>Khả năng thành công trong sự nghiệp</span>
+                        <span class="font-bold text-green-400">${randomChance}%</span>
+                    </div>
+                    <div class="report-item">
+                        <span>Khả năng có người yêu</span>
+                        <span class="font-bold text-pink-400">${randomLoveChance}%</span>
+                    </div>
+                    <div class="report-item">
+                        <span>Con số may mắn</span>
+                        <span class="font-bold text-yellow-400">${randomLuckNumber}</span>
+                    </div>
+                    <p class="text-sm mt-4 text-gray-500">
+                        *Lưu ý: Dữ liệu trên hoàn toàn mang tính chất giải trí, và không có giá trị dự đoán trong đời thực.
+                    </p>
+                </div>
+
+                <button id="copyButton" class="predict-button mt-6 w-full md:w-auto" onclick="copyResult()">Sao chép Kết quả</button>
+                <div id="copyMessage" class="copy-button-message"></div>
+            </div>
+        `;
+        messageContainer.innerHTML = resultHtml;
+
+        const now = new Date();
+        const hour = now.getHours();
+        const isLateNight = hour >= 22 || hour < 5;
+
+        setTimeout(() => {
+            drawBarChart(randomChance, randomLoveChance);
+            drawPieChart(randomChance, randomLoveChance);
+            predictButton.disabled = false;
+        }, 1000);
+
+        if (isLateNight) {
+            setTimeout(() => {
+                const finalMessageDiv = document.createElement('div');
+                finalMessageDiv.className = 'mt-6 text-center text-base italic text-gray-400 animate-fadeIn';
+                finalMessageDiv.innerText = "Chúc các con vợ của anh ngủ ngon, mơ thấy anh nhé! ❤️";
+                messageContainer.appendChild(finalMessageDiv);
+            }, 3000);
+        } else {
+            setTimeout(() => {
+                const finalMessageDiv = document.createElement('div');
+                finalMessageDiv.className = 'mt-6 text-center text-base italic text-gray-400 animate-fadeIn';
+                finalMessageDiv.innerText = "Chào các con vợ yêu, chúc các em một ngày mới thật nhiều năng lượng và may mắn nhé!";
+                messageContainer.appendChild(finalMessageDiv);
+            }, 3000);
+        }
+    }
+
+    function drawBarChart(chance, loveChance) {
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        const data = [
+            { label: 'Sự nghiệp', value: chance, color: '#2563eb' },
+            { label: 'Tình cảm', value: loveChance, color: '#ec4899' },
+            { label: 'Sức khỏe', value: Math.floor(Math.random() * 20) + 80, color: '#10b981' }
+        ];
+
+        const barWidth = 40;
+        const spacing = 40;
+        const maxVal = 100;
+
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+        // Draw bars
+        data.forEach((item, index) => {
+            const x = index * (barWidth + spacing) + 50;
+            const barHeight = (item.value / maxVal) * (ctx.canvas.height - 50);
+            const y = ctx.canvas.height - barHeight - 25;
+
+            ctx.fillStyle = item.color;
+            ctx.fillRect(x, y, barWidth, barHeight);
+
+            // Draw labels
+            ctx.fillStyle = '#9ca3af';
+            ctx.textAlign = 'center';
+            ctx.fillText(item.label, x + barWidth / 2, ctx.canvas.height - 10);
+            ctx.fillText(item.value + '%', x + barWidth / 2, y - 5);
+        });
+
+        // Draw axis
+        ctx.strokeStyle = '#4b5563';
+        ctx.beginPath();
+        ctx.moveTo(35, ctx.canvas.height - 25);
+        ctx.lineTo(ctx.canvas.width, ctx.canvas.height - 25);
+        ctx.stroke();
+
+        ctx.fillStyle = '#9ca3af';
+        ctx.textAlign = 'right';
+        ctx.fillText('0%', 30, ctx.canvas.height - 25);
+        ctx.fillText('50%', 30, (ctx.canvas.height - 50) / 2 + 25);
+        ctx.fillText('100%', 30, 25);
+    }
+    
+    function drawPieChart(chance, loveChance) {
+        const ctx = document.getElementById('pieChart').getContext('2d');
+        const total = chance + loveChance + (100 - chance - loveChance);
+        const pieData = [
+            { label: 'Sự nghiệp', value: chance, color: '#2563eb' },
+            { label: 'Tình cảm', value: loveChance, color: '#ec4899' },
+            { label: 'May mắn còn lại', value: 100 - chance, color: '#10b981' }
+        ];
+        
+        let startAngle = 0;
+        const centerX = ctx.canvas.width / 2;
+        const centerY = ctx.canvas.height / 2;
+        const radius = Math.min(centerX, centerY) - 10;
+
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+        pieData.forEach((item) => {
+            const sliceAngle = (item.value / 100) * 2 * Math.PI;
+            ctx.fillStyle = item.color;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+            ctx.closePath();
+            ctx.fill();
+            startAngle += sliceAngle;
+        });
+
+        // Add labels
+        startAngle = 0;
+        pieData.forEach((item) => {
+            const sliceAngle = (item.value / 100) * 2 * Math.PI;
+            const labelAngle = startAngle + sliceAngle / 2;
+            const labelX = centerX + Math.cos(labelAngle) * (radius / 1.5);
+            const labelY = centerY + Math.sin(labelAngle) * (radius / 1.5);
+            ctx.fillStyle = '#fff';
+            ctx.textAlign = 'center';
+            ctx.fillText(item.label, labelX, labelY - 5);
+            ctx.fillText(item.value + '%', labelX, labelY + 10);
+            startAngle += sliceAngle;
+        });
+    }
+
+    function copyResult() {
+        const currentYear = document.getElementById('currentYear').value;
+        const nextYear = parseInt(currentYear) + 1;
+        const randomChance = Math.floor(Math.random() * 95) + 5;
+        const randomLoveChance = Math.floor(Math.random() * 85) + 15;
+        const randomLuckNumber = Math.floor(Math.random() * 100);
+
+        const textToCopy = `
+🎉 BÁO CÁO PHÂN TÍCH DỮ LIỆU 🎉
+Năm tiếp theo của bạn là: ${nextYear}
+
+Dự đoán Vận Mệnh:
+- Khả năng thành công trong sự nghiệp: ${randomChance}%
+- Khả năng có người yêu: ${randomLoveChance}%
+- Con số may mắn: ${randomLuckNumber}
+
+*Lưu ý: Dữ liệu trên hoàn toàn mang tính chất giải trí, và không có giá trị dự đoán trong đời thực.`;
+
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            const copyButton = document.getElementById('copyButton');
+            copyButton.innerText = 'Đã sao chép!';
+            setTimeout(() => {
+                copyButton.innerText = 'Sao chép Kết quả';
+            }, 2000);
+        } catch (err) {
+            console.error('Không thể sao chép', err);
+        } finally {
+            document.body.removeChild(textarea);
+        }
+    }
+</script>
+
+</body>
+</html>
